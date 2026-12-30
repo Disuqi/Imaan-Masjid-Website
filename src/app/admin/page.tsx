@@ -100,7 +100,7 @@ return <main className="container mx-auto px-4 py-10 md:py-16 min-h-[54.65vh] re
                     <AdminSection
                         icon={<IoTimeOutline/>}
                         title="Prayer Times"
-                        description="Upload a month of prayer times from a PDF or CSV, or remove a month that was uploaded previously.">
+                        description="Upload a month of prayer times from a PDF, image or CSV, or remove a month that was uploaded previously.">
                         <AddPrayerTimesBtn/>
                         <RemovePrayerTimesBtn/>
                     </AdminSection>
