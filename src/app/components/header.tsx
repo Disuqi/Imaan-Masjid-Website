@@ -10,6 +10,7 @@ import { getUser } from "@/lib/auth";
 import ImaanMasjidLogo from "./logo";
 import {ADMIN_AUTH_CHANGED} from "@/lib/utils/authEvents";
 import {describeError} from "@/lib/utils/errors";
+import {scrollToHashTarget} from "@/lib/utils/scroll";
 
 export default function Header()
 {
@@ -30,17 +31,10 @@ export default function Header()
     // nothing — so handle the scroll manually (to the anchor, or back to top).
     const handleNav = (e: MouseEvent<HTMLAnchorElement>, link: string) =>
     {
-        const hashIndex = link.indexOf("#");
-        if (hashIndex !== -1)
+        // Hash link: scroll to its target if it is on this page.
+        if (link.includes("#"))
         {
-            // Hash link: if the target is on the current page, scroll to it.
-            // (If it isn't, the element won't exist and Next navigates normally.)
-            const target = document.getElementById(link.slice(hashIndex + 1));
-            if (target)
-            {
-                e.preventDefault();
-                target.scrollIntoView({ behavior: "smooth" });
-            }
+            scrollToHashTarget(e, link);
             return;
         }
 
