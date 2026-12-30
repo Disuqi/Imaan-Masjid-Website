@@ -24,7 +24,7 @@ export default function Page() {
           <div className="h-[100vh] flex flex-col">
               <div className="min-h-[60%] relative">
                     <DailyTimetable/>
-                    <div className={`absolute h-full w-full top-0 left-0 -z-10 bg-[url(/pattern.png)] bg-contain dark:invert transition-all duration-1000 ease-out ${bgLoaded ? "opacity-100 dark:opacity-80 scale-100" : "opacity-0 scale-105"}`}></div>
+                    <div className={`absolute h-full w-full top-0 left-0 -z-10 bg-[url(/pattern.png)] bg-contain fade-edges-y dark:invert transition-all duration-1000 ease-out ${bgLoaded ? "opacity-100 dark:opacity-80 scale-100" : "opacity-0 scale-105"}`}></div>
               </div>
               <div className="h-full flex justify-center items-center animate-fade-in">
                   <LinkButton href="#about" variant="plain" size="lg" endDecorator={<FaArrowDownLong className="animate-float"/>} className="bg-bg-100 hover:bg-primary-100 text-text-100 transition duration-150 ease-in-out">

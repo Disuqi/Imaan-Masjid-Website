@@ -105,7 +105,7 @@ export default function AddPrayerTimesForm(props: {
      */
     const runConversion = async (formData: FormData) =>
     {
-        props.onLoading("Reading the timetable — this can take a minute or two…");
+        props.onLoading("Reading the timetable — this can take a few minutes if the service is busy…");
 
         const result = await readTimetable(formData);
         if(result.error != null)

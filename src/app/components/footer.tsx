@@ -1,5 +1,7 @@
 import Link from "next/link";
 import {DEVELOPER_EMAIL} from "@/app/constants";
+import ContactInfo from "@/app/components/contactInfo";
+import ContactLink from "@/app/components/buttons/contactLink";
 
 export default function Footer() {
   return (
@@ -26,12 +28,13 @@ export default function Footer() {
               >
                 Events
               </Link>
-              <Link
-                href="#footer"
-                className="hover:text-primary-100 transition duration-100 ease-out"
+              <ContactLink
+                topic="contact"
+                title="Get in touch with us"
+                className="w-fit hover:text-primary-100 transition duration-100 ease-out"
               >
                 Contact
-              </Link>
+              </ContactLink>
               <Link
                 href="/donate"
                 className="hover:text-primary-100 transition duration-100 ease-out"
@@ -51,24 +54,27 @@ export default function Footer() {
               >
                 Prayers Timetable
               </Link>
-              <Link
-                href="#footer"
-                className="hover:text-primary-100 transition duration-100 ease-out"
+              <ContactLink
+                topic="counselling"
+                title="Ask us about counselling services"
+                className="w-fit hover:text-primary-100 transition duration-100 ease-out"
               >
                 Counselling Services
-              </Link>
-              <Link
-                href="#footer"
-                className="hover:text-primary-100 transition duration-100 ease-out"
+              </ContactLink>
+              <ContactLink
+                topic="quran"
+                title="Ask us about Quran classes"
+                className="w-fit hover:text-primary-100 transition duration-100 ease-out"
               >
                 Quran Classes
-              </Link>
-              <Link
-                href="#footer"
-                className="hover:text-primary-100 transition duration-100 ease-out"
+              </ContactLink>
+              <ContactLink
+                topic="volunteer"
+                title="Ask us about volunteering"
+                className="w-fit hover:text-primary-100 transition duration-100 ease-out"
               >
                 Volunteer
-              </Link>
+              </ContactLink>
               <div className="flex flex-row gap-4 justify-start items-center pt-1">
                 <Link
                   href="https://www.facebook.com/ImaanMasjd/"
@@ -103,98 +109,7 @@ export default function Footer() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col gap-2">
-            <h1 className="font-bold text-xl lg:text-2xl text-text-100">
-              Contact Info
-            </h1>
-            <div className="text-md lg:text-lg flex flex-col gap-2">
-              <div className="flex flex-row justify-start gap-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  className="w-5 h-5 shrink-0 mt-1"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
-                  />
-                </svg>
-                <p>
-                  270 Bridgeman Street
-                  <br />
-                  Bolton
-                  <br />
-                  BL3 6SA
-                </p>
-              </div>
-              <a
-                href="tel:+447581358270"
-                className="flex flex-row items-center justify-start gap-2 hover:text-primary-100 transition duration-100 ease-out"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  className="w-5 h-5 shrink-0"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"
-                  />
-                </svg>
-                <span>+44 7581 358270</span>
-              </a>
-              <a
-                href="mailto:Rizgarib@gmail.com"
-                className="flex flex-row items-center justify-start gap-2 hover:text-primary-100 transition duration-100 ease-out"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  className="w-5 h-5 shrink-0"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"
-                  />
-                </svg>
-                <span>Rizgarib@gmail.com</span>
-              </a>
-              <div className="flex flex-row items-center justify-start gap-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  className="w-5 h-5 shrink-0"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                <p>Dhuhur - Isha</p>
-              </div>
-            </div>
-          </div>
+          <ContactInfo />
         </div>
         <div className="border-t border-bg-300">
           <div className="container mx-auto flex flex-col sm:flex-row gap-2 justify-between items-center px-10 py-5 text-sm text-text-200">

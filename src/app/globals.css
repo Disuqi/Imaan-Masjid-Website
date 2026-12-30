@@ -119,6 +119,24 @@
     transform: none;
 }
 
+/* Fades an element out to transparent at the top and bottom, so the page
+   background shows through instead of a hard edge. */
+.fade-edges-y {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+/* Draws the eye to the contact details when a link with no page of its own
+   leads there. A one-off glow: the tinted box that stays carries the meaning,
+   so nothing is lost when reduced motion skips the animation. */
+@keyframes contact-glow {
+    0%   { box-shadow: 0 0 0 0 rgba(var(--accent-100), 0.7); }
+    70%  { box-shadow: 0 0 0 14px rgba(var(--accent-100), 0); }
+    100% { box-shadow: 0 0 0 0 rgba(var(--accent-100), 0); }
+}
+
+.animate-contact-glow { animation: contact-glow 1.2s ease-out 2; }
+
 /* Animated underline for nav links */
 .nav-link {
     position: relative;
