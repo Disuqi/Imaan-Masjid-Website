@@ -35,15 +35,49 @@ export async function compressImage(file: File) : Promise<Compressed>
     if(file == null || ANIMATED_TYPES.includes(file.type))
         return { file };
 
+    return reencodeAsWebp(file, {
+        maxSizeMB: IMAGE_TARGET_MB,
+        maxWidthOrHeight: IMAGE_MAX_DIMENSION,
+        initialQuality: 0.85
+    });
+}
+
+/**
+ * Shrinks a photo or screenshot of a timetable before it is sent for reading.
+ *
+ * Tuned for legibility rather than size, unlike compressImage: a timetable is a
+ * dense grid of small digits, so it is kept at the same resolution and quality
+ * as a rasterised PDF page. A phone photo still drops from several MB to a few
+ * hundred KB.
+ *
+ * Never throws: a HEIC the browser cannot decode goes as-is, which Gemini reads.
+ */
+export async function compressTimetableImage(file: File) : Promise<Compressed>
+{
+    return reencodeAsWebp(file, {
+        // The longest side, so a portrait page keeps PDF_TARGET_WIDTH across.
+        maxWidthOrHeight: Math.round(PDF_TARGET_WIDTH * Math.SQRT2),
+        initialQuality: PDF_QUALITY,
+        // Lower the quality to fit, never the resolution: blurred digits get misread.
+        maxSizeMB: 4,
+        alwaysKeepResolution: true
+    });
+}
+
+async function reencodeAsWebp(file: File, options: {
+    maxSizeMB: number,
+    maxWidthOrHeight: number,
+    initialQuality: number,
+    alwaysKeepResolution?: boolean
+}) : Promise<Compressed>
+{
     try
     {
         const imageCompression = (await import("browser-image-compression")).default;
         const compressed = await imageCompression(file, {
-            maxSizeMB: IMAGE_TARGET_MB,
-            maxWidthOrHeight: IMAGE_MAX_DIMENSION,
+            ...options,
             useWebWorker: true,
-            fileType: "image/webp",
-            initialQuality: 0.85
+            fileType: "image/webp"
         });
 
         // Already well optimised, or re-encoding made it worse.

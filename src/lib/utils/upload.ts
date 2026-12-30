@@ -12,6 +12,40 @@
  */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
+/**
+ * Image formats a timetable photo or screenshot may be uploaded as: the ones
+ * Gemini reads directly. HEIC/HEIF matter because that is what iPhones save by
+ * default, and most browsers cannot decode them to re-encode, so they reach the
+ * server unchanged.
+ */
+export const TIMETABLE_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"];
+
+const TIMETABLE_IMAGE_EXTENSIONS: { [extension: string]: string } = {
+    png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", heic: "image/heic", heif: "image/heif"
+};
+
+/** For a file input's accept attribute. Extensions too, since some browsers leave HEIC's type blank. */
+export const TIMETABLE_IMAGE_ACCEPT = [...TIMETABLE_IMAGE_TYPES, ...Object.keys(TIMETABLE_IMAGE_EXTENSIONS).map((e) => "." + e)].join(",");
+
+/**
+ * The image MIME type to send a timetable image as, or null if it is not one
+ * Gemini can read. Falls back to the extension because browsers report HEIC
+ * files with an empty type.
+ */
+export function timetableImageType(file: File) : string
+{
+    if(file == null)
+        return null;
+
+    if(TIMETABLE_IMAGE_TYPES.includes(file.type))
+        return file.type;
+
+    const extension = file.name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1];
+    return (file.type == "" || file.type == "application/octet-stream") && extension != null
+        ? TIMETABLE_IMAGE_EXTENSIONS[extension] ?? null
+        : null;
+}
+
 export function formatBytes(bytes: number) : string
 {
     if(bytes >= 1024 * 1024)

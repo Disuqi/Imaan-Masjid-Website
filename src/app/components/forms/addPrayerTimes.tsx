@@ -16,12 +16,18 @@ import {
     toCsv,
     withEditedTime
 } from "@/lib/utils/timetable";
-import {BsFiletypeCsv, BsFiletypePdf} from "react-icons/bs";
+import {BsFileImage, BsFiletypeCsv, BsFiletypePdf} from "react-icons/bs";
 import TimetableCompare from "@/app/components/forms/timetableCompare";
 import {DailyPrayer} from "@/lib/entities/dailyprayer";
 import {describeError} from "@/lib/utils/errors";
-import {checkUploadSize, formatBytes, MAX_UPLOAD_BYTES} from "@/lib/utils/upload";
-import {rasterizePdf} from "@/lib/utils/compress";
+import {
+    checkUploadSize,
+    formatBytes,
+    MAX_UPLOAD_BYTES,
+    TIMETABLE_IMAGE_ACCEPT,
+    timetableImageType
+} from "@/lib/utils/upload";
+import {compressTimetableImage, rasterizePdf} from "@/lib/utils/compress";
 import {IoDownloadOutline, IoPencilOutline, IoSparkles} from "react-icons/io5";
 
 // Rows are sent in small batches so the upload is a handful of round-trips
@@ -44,6 +50,9 @@ export default function AddPrayerTimesForm(props: {
     const inputRef = useRef<HTMLInputElement>(null);
 
     const isPdf = file != null && (file.type == "application/pdf" || file.name.toLowerCase().endsWith(".pdf"));
+    const isImage = !isPdf && timetableImageType(file) != null;
+    // PDFs and images are read by Gemini; a CSV is parsed directly.
+    const needsReading = isPdf || isImage;
 
     const handleInputChange = (e) =>
     {
@@ -116,7 +125,7 @@ export default function AddPrayerTimesForm(props: {
             return;
         if(file == null)
         {
-            toast.error("Choose a PDF or CSV file first");
+            toast.error("Choose a PDF, image or CSV file first");
             return;
         }
 
@@ -125,6 +134,25 @@ export default function AddPrayerTimesForm(props: {
 
         try
         {
+            if(isImage)
+            {
+                props.onLoading("Preparing the image…");
+                const {file: image} = await compressTimetableImage(file);
+
+                const sizeError = checkUploadSize(image);
+                if(sizeError != null)
+                {
+                    toast.error(sizeError);
+                    return;
+                }
+
+                // Sent as a page, exactly like a rasterised PDF page.
+                const formData = new FormData();
+                formData.append("pages", image);
+                await runConversion(formData);
+                return;
+            }
+
             if(!isPdf)
             {
                 const csv = await readCsv(file);
@@ -267,25 +295,27 @@ export default function AddPrayerTimesForm(props: {
                className="flex flex-col justify-center items-center gap-2 w-full py-8 px-4 border-2 border-dashed border-bg-300 rounded-lg cursor-pointer text-text-200 hover:border-accent-100 hover:bg-bg-200 transition duration-150 ease-out">
             {isPdf ?
                 <BsFiletypePdf className="text-3xl text-accent-100"/>
+                : isImage ?
+                <BsFileImage className="text-3xl text-accent-100"/>
                 :
                 <BsFiletypeCsv className="text-3xl text-accent-100"/>}
             <span className="text-sm font-semibold text-center break-all">
-                {file ? `${file.name} (${formatBytes(file.size)})` : "Click to choose a PDF or CSV file"}
+                {file ? `${file.name} (${formatBytes(file.size)})` : "Click to choose a PDF, image or CSV file"}
             </span>
             <span className="text-xs opacity-70 text-center">
                 {file ?
                     "Click again to pick a different file"
                     :
-                    `A PDF is read for you automatically. A CSV is used as-is and needs a month/year header row, e.g. Aug-25. Max ${formatBytes(MAX_UPLOAD_BYTES)}.`}
+                    `A PDF, or a photo or screenshot of the timetable, is read for you automatically. A CSV is used as-is and needs a month/year header row, e.g. Aug-25. Max ${formatBytes(MAX_UPLOAD_BYTES)}.`}
             </span>
         </label>
         <input ref={inputRef} onChange={handleInputChange} className="hidden"
-               id="prayer_times_file" type="file" accept=".pdf,.csv,application/pdf,text/csv" name="prayer_times_file"/>
+               id="prayer_times_file" type="file" accept={`.pdf,.csv,application/pdf,text/csv,${TIMETABLE_IMAGE_ACCEPT}`} name="prayer_times_file"/>
 
         <Button component="div" size="lg" disabled={file == null || busy} onClick={onAnalyse}
-                startDecorator={isPdf ? <IoSparkles/> : null}
+                startDecorator={needsReading ? <IoSparkles/> : null}
                 className="!bg-accent-100 hover:!bg-accent-200 !text-white disabled:!opacity-50">
-            {isPdf ? "Read Timetable" : "Read File"}
+            {needsReading ? "Read Timetable" : "Read File"}
         </Button>
         <p className="text-xs text-text-200 opacity-70">
             Nothing is saved until you&apos;ve checked the times at the end.

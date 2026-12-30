@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { createAdminSupabaseClient } from "@/lib/supabase";
 import { TimetableRow } from "@/lib/utils/timetable";
 import { DEVELOPER_EMAIL } from "@/app/constants";
-import { checkUploadSize } from "@/lib/utils/upload";
+import { checkUploadSize, timetableImageType } from "@/lib/utils/upload";
 
 // Newest Flash first, then a lite model. Under heavy load Google refuses the
 // full Flash models with 503 "high demand" — sometimes only after 40s+ — while
@@ -335,7 +335,8 @@ Rules:
 - The month and year come from the timetable's own heading.`;
 
 /**
- * Converts an uploaded prayer timetable PDF into structured rows using Gemini.
+ * Converts an uploaded prayer timetable (a PDF, or images of one) into
+ * structured rows using Gemini.
  *
  * The result is deliberately NOT written to the database here: the caller shows
  * it for review first, because a single misread iqama time would otherwise be
@@ -369,8 +370,8 @@ async function convertTimetable(formData: FormData) : Promise<TimetableConversio
     if(apiKey == null || apiKey == "")
         return { error: "No Gemini API key configured. Add GEMINI_API_KEY to .env.local." };
 
-    // Either the original PDF, or the page images the browser rasterised from it
-    // when the PDF was too large to send whole.
+    // Either the original PDF, or images: the pages the browser rasterised from
+    // a PDF, or a photo or screenshot of the timetable uploaded as-is.
     const pdf = formData.get("timetable") as File;
     const pageImages = formData.getAll("pages").filter((page): page is File => page instanceof File);
 
@@ -383,10 +384,14 @@ async function convertTimetable(formData: FormData) : Promise<TimetableConversio
             if(sizeError != null)
                 return { error: sizeError };
 
+            const mimeType = timetableImageType(page);
+            if(mimeType == null)
+                return { error: `${page.name} is not an image that can be read. Use a PNG, JPEG, WebP or HEIC image, a PDF, or a CSV.` };
+
             content.push({
                 type: "image" as const,
                 data: await toBase64(page),
-                mime_type: page.type || "image/webp",
+                mime_type: mimeType,
                 // A timetable is a dense grid of small digits, so detail matters
                 // more here than token cost.
                 // "high" rather than "ultra_high": on a real 2200px timetable it gave
@@ -491,7 +496,7 @@ async function convertTimetable(formData: FormData) : Promise<TimetableConversio
     }
 
     if(outputText == null || outputText.trim() == "")
-        return { error: "The model returned nothing — try again, or check the PDF is readable" };
+        return { error: "The model returned nothing — try again, or check the timetable is readable" };
 
     let parsed: { month?: number, year?: number, days?: TimetableRow[] };
     try
@@ -510,7 +515,7 @@ async function convertTimetable(formData: FormData) : Promise<TimetableConversio
         return { error: "Could not work out which month and year the timetable covers" };
 
     if(!Array.isArray(parsed.days) || parsed.days.length == 0)
-        return { error: "No day rows were found in the PDF" };
+        return { error: "No day rows were found in the timetable" };
 
     return {
         year: year,
